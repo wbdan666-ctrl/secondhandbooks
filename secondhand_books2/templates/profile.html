@@ -1,0 +1,345 @@
+{# 個人資料頁面模板 - 顯示用戶資訊、統計數據和個人書籍 #}
+{% extends "base.html" %}
+
+{# 設定頁面標題 - 包含用戶名 #}
+{% block title %}個人資料 - {{ current_user.username }}{% endblock %}
+
+{# 主要內容區塊 #}
+{% block content %}
+<!-- 個人資料頁面容器 - 使用流體容器和內邊距 -->
+<div class="container-fluid px-4">
+    <!-- 用戶資訊卡片區域 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <!-- 用戶資訊主卡片 - 漸層背景和圓角設計 -->
+            <div class="card shadow-sm" style="border-radius: 15px; overflow: hidden;">
+                <!-- 卡片標題區域 - 漸層背景 -->
+                <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem;">
+                    <div class="row align-items-center">
+                        <!-- 用戶基本資訊區域 -->
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center">
+                                <!-- 用戶頭像區域 -->
+                                <div class="user-avatar me-4">
+                                    <div class="user-avatar-large mb-3">用戶</div>
+                                </div>
+                                <!-- 用戶詳細資訊 -->
+                                <div>
+                                    <h2 class="mb-1">{{ current_user.username }}</h2>
+                                    <p class="mb-2 opacity-75">
+                                        {{ current_user.email }}
+                                    </p>
+                                    <p class="mb-0">
+                                        {{ current_user.campus }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 用戶身份和操作區域 -->
+                        <div class="col-md-4 text-md-end">
+                            <div class="user-stats">
+                                <!-- 身份標籤顯示 -->
+                                <div class="stat-item mb-2">
+                                    <span class="badge bg-light text-dark fs-6 px-3 py-2">
+                                        <i class="fas fa-user-tag me-2"></i>
+                                        {% if current_user.role == 'buyer' %}
+                                            買家身份
+                                        {% else %}
+                                            賣家身份
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <!-- 身份切換按鈕 -->
+                                <a href="{{ url_for('switch_role') }}" class="btn btn-light btn-sm">
+                                    <i class="fas fa-exchange-alt me-2"></i>切換身份
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 統計資訊卡片區域 -->
+    <div class="row mb-4">
+        <!-- 發布書籍數量統計 -->
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm" style="border-radius: 12px;">
+                <div class="card-body py-4">
+                    <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                    <h3 class="fw-bold text-primary">{{ user_books|length }}</h3>
+                    <p class="text-muted mb-0">發布的書籍</p>
+                </div>
+            </div>
+        </div>
+        <!-- 發表留言數量統計 -->
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm" style="border-radius: 12px;">
+                <div class="card-body py-4">
+                    <i class="fas fa-comments fa-3x text-success mb-3"></i>
+                    <h3 class="fw-bold text-success">{{ user_comments_count }}</h3>
+                    <p class="text-muted mb-0">發表的留言</p>
+                </div>
+            </div>
+        </div>
+        <!-- 已售出書籍數量統計 -->
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm" style="border-radius: 12px;">
+                <div class="card-body py-4">
+                    <i class="fas fa-check-circle fa-3x text-warning mb-3"></i>
+                    <h3 class="fw-bold text-warning">{{ user_books|selectattr('is_sold')|list|length }}</h3>
+                    <p class="text-muted mb-0">已售出書籍</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 我的書籍區域 -->
+    <div class="row">
+        <div class="col-12">
+            <!-- 書籍列表卡片 -->
+            <div class="card shadow-sm" style="border-radius: 12px;">
+                <!-- 卡片標題和操作按鈕 -->
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-book-open me-2 text-primary"></i>我的書籍
+                        </h4>
+                        <!-- 賣家身份才顯示新增書籍按鈕 -->
+                        {% if current_user.role == 'seller' %}
+                        <a href="{{ url_for('add_book') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>新增書籍
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <!-- 書籍列表內容 -->
+                <div class="card-body">
+                    {% set unsold_books = user_books|selectattr('is_sold', 'equalto', False)|list %}
+                    <!-- 有未售書籍時的顯示 -->
+                    {% if unsold_books %}
+                    <div class="row g-3">
+                        <!-- 遍歷用戶的每本未售書籍 -->
+                        {% for book in unsold_books %}
+                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                            <!-- 單本書籍卡片 - 懸停效果 -->
+                            <div class="card book-card h-100 shadow-sm" style="border: none; border-radius: 12px; overflow: hidden; transition: all 0.3s ease;">
+                                <!-- 書籍縮略圖區域 -->
+                                <div class="book-thumbnail position-relative" style="height: 180px; overflow: hidden;">
+                                    <!-- 書籍圖片顯示 -->
+                                    {% if book.image_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/' + book.image_filename) }}" 
+                                         alt="{{ book.title }}" 
+                                         class="card-img-top" 
+                                         style="height: 100%; width: 100%; object-fit: cover;">
+                                    {% else %}
+                                    <!-- 無圖片時的預設顯示 -->
+                                    <div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                                        <div class="text-center">
+                                            <i class="fas fa-book fa-2x text-muted mb-2"></i>
+                                            <p class="text-muted mb-0 small">無圖片</p>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <!-- 書籍狀態標籤 -->
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        {% if not book.is_sold %}
+                                        <span class="badge bg-success">可購買</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">已售出</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- 書籍價格標籤 -->
+                                    <div class="position-absolute bottom-0 start-0 m-2">
+                                        <span class="badge bg-dark">${{ book.price }}</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- 書籍基本資訊 -->
+                                <div class="card-body p-3">
+                                    <!-- 書籍標題 - 限制顯示行數 -->
+                                    <h6 class="card-title fw-bold mb-2" style="font-size: 0.9rem; line-height: 1.3; height: 2.6rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                        {{ book.title }}
+                                    </h6>
+                                    
+                                    <!-- 書籍詳細資訊 -->
+                                    <div class="book-meta mb-2">
+                                        <!-- 作者資訊 -->
+                                        <p class="text-muted mb-1" style="font-size: 0.8rem;">
+                                            <i class="fas fa-user me-1"></i>{{ book.author }}
+                                        </p>
+                                        <!-- 校區資訊 -->
+                                        <p class="text-muted mb-1" style="font-size: 0.8rem;">
+                                            <i class="fas fa-map-marker-alt me-1"></i>{{ book.campus }}
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 書籍操作按鈕區域 -->
+                                <div class="card-footer bg-transparent border-0 p-3 pt-0">
+                                    <div class="d-grid gap-2">
+                                        <!-- 查看書籍詳情按鈕 -->
+                                        <a href="{{ url_for('book_detail', book_id=book.id) }}" 
+                                           class="btn btn-outline-primary btn-sm" 
+                                           style="border-radius: 20px;">
+                                            <i class="fas fa-eye me-1"></i>查看詳情
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <!-- 無未售書籍時的空狀態顯示 -->
+                    <div class="text-center py-5">
+                        <div class="empty-state">
+                            <i class="fas fa-book-open fa-4x text-muted mb-4"></i>
+                            <h4 class="text-muted mb-3">目前沒有未售書籍</h4>
+                            {% if current_user.role == 'seller' %}
+                            <p class="text-muted mb-4">開始分享您的第一本書籍吧！</p>
+                            <a href="{{ url_for('add_book') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>新增書籍
+                            </a>
+                            {% else %}
+                            <p class="text-muted mb-4">切換為賣家身份即可開始發布書籍</p>
+                            <a href="{{ url_for('switch_role') }}" class="btn btn-primary">
+                                <i class="fas fa-exchange-alt me-2"></i>切換為賣家
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 售出紀錄區域 -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm" style="border-radius: 12px;">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-history me-2 text-secondary"></i>售出紀錄
+                        </h4>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% set sold_books = user_books|selectattr('is_sold')|list %}
+                    {% if sold_books %}
+                    <div class="row g-3">
+                        {% for book in sold_books %}
+                        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12">
+                            <div class="card book-card h-100 shadow-sm" style="border: none; border-radius: 12px; overflow: hidden; transition: all 0.3s ease;">
+                                <div class="book-thumbnail position-relative" style="height: 180px; overflow: hidden;">
+                                    {% if book.image_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/' + book.image_filename) }}" 
+                                         alt="{{ book.title }}" 
+                                         class="card-img-top" 
+                                         style="height: 100%; width: 100%; object-fit: cover;">
+                                    {% else %}
+                                    <div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                                        <div class="text-center">
+                                            <i class="fas fa-book fa-2x text-muted mb-2"></i>
+                                            <p class="text-muted mb-0 small">無圖片</p>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        <span class="badge bg-secondary">已售出</span>
+                                    </div>
+                                    <div class="position-absolute bottom-0 start-0 m-2">
+                                        <span class="badge bg-dark">${{ book.price }}</span>
+                                    </div>
+                                </div>
+                                <div class="card-body p-3">
+                                    <h6 class="card-title fw-bold mb-2" style="font-size: 0.9rem; line-height: 1.3; height: 2.6rem; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                        {{ book.title }}
+                                    </h6>
+                                    <div class="book-meta mb-2">
+                                        <p class="text-muted mb-1" style="font-size: 0.8rem;">
+                                            <i class="fas fa-user me-1"></i>{{ book.author }}
+                                        </p>
+                                        <p class="text-muted mb-1" style="font-size: 0.8rem;">
+                                            <i class="fas fa-map-marker-alt me-1"></i>{{ book.campus }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent border-0 p-3 pt-0">
+                                    <div class="d-grid gap-2">
+                                        <a href="{{ url_for('book_detail', book_id=book.id) }}" 
+                                           class="btn btn-outline-primary btn-sm" 
+                                           style="border-radius: 20px;">
+                                            <i class="fas fa-eye me-1"></i>查看詳情
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="empty-state">
+                            <i class="fas fa-clipboard-check fa-4x text-muted mb-4"></i>
+                            <h4 class="text-muted mb-3">目前沒有售出紀錄</h4>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 自定義樣式區域 -->
+<style>
+/* 書籍卡片懸停效果 */
+.book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15) !important;
+}
+
+/* 用戶頭像樣式 */
+.user-avatar i {
+    color: rgba(255,255,255,0.9);
+}
+
+/* 統計標籤樣式 */
+.stat-item .badge {
+    font-size: 0.9rem;
+}
+
+/* 空狀態容器樣式 */
+.empty-state {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* 響應式設計 - 手機版樣式 */
+@media (max-width: 768px) {
+    .card-header {
+        padding: 1.5rem 1rem !important;
+    }
+    
+    .user-avatar i {
+        font-size: 3rem !important;
+    }
+    
+    .d-flex.align-items-center {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .user-avatar {
+        margin-bottom: 1rem !important;
+        margin-right: 0 !important;
+    }
+}
+</style>
+{% endblock %}

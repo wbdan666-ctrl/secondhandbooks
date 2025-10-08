@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}交換提議管理 - 二手書交易平台{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-exchange-alt text-warning me-2"></i>
+                交換提議管理
+            </h2>
+            
+            <!-- 導航標籤 -->
+            <ul class="nav nav-tabs" id="proposalTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="received-tab" data-bs-toggle="tab" data-bs-target="#received" type="button" role="tab">
+                        <i class="fas fa-inbox"></i> 收到的提議 
+                        {% if received_proposals %}
+                            <span class="badge bg-primary ms-1">{{ received_proposals|length }}</span>
+                        {% endif %}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="sent-tab" data-bs-toggle="tab" data-bs-target="#sent" type="button" role="tab">
+                        <i class="fas fa-paper-plane"></i> 發出的提議
+                        {% if sent_proposals %}
+                            <span class="badge bg-info ms-1">{{ sent_proposals|length }}</span>
+                        {% endif %}
+                    </button>
+                </li>
+            </ul>
+            
+            <div class="tab-content" id="proposalTabsContent">
+                <!-- 收到的提議 -->
+                <div class="tab-pane fade show active" id="received" role="tabpanel">
+                    <div class="mt-4">
+                        {% if received_proposals %}
+                            {% for proposal in received_proposals %}
+                                <div class="card mb-3 {% if proposal.status == 'pending' %}border-warning{% elif proposal.status == 'accepted' %}border-success{% else %}border-danger{% endif %}">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-user"></i> {{ proposal.proposer.username }} 
+                                                想要交換您的書籍
+                                            </h6>
+                                            <small class="text-muted">
+                        <i class="fas fa-clock"></i> {{ proposal.timestamp|localtime('%Y-%m-%d %H:%M') }}
+                                            </small>
+                                        </div>
+                                        <span class="badge {% if proposal.status == 'pending' %}bg-warning{% elif proposal.status == 'accepted' %}bg-success{% else %}bg-danger{% endif %}">
+                                            {% if proposal.status == 'pending' %}等待回覆
+                                            {% elif proposal.status == 'accepted' %}已接受
+                                            {% elif proposal.status == 'rejected' %}已拒絕
+                                            {% else %}已完成{% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <!-- 對方想要的書（您的書） -->
+                                            <div class="col-md-6">
+                                                <h6 class="text-primary">對方想要：</h6>
+                                                <div class="d-flex">
+                                                    {% if proposal.wanted_book.image_filename %}
+                                                        <img src="{{ url_for('static', filename='uploads/' + proposal.wanted_book.image_filename) }}" 
+                                                             class="me-3" alt="{{ proposal.wanted_book.title }}" style="width: 80px; height: 80px; object-fit: cover;">
+                                                    {% else %}
+                                                        <div class="me-3 bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                                            <i class="fas fa-book text-muted"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <h6>{{ proposal.wanted_book.title }}</h6>
+                                                        <p class="mb-0 text-muted small">
+                                                            {{ proposal.wanted_book.author }}<br>
+                                                            NT$ {{ proposal.wanted_book.price }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- 對方提供的書 -->
+                                            <div class="col-md-6">
+                                                <h6 class="text-success">對方提供：</h6>
+                                                <div class="d-flex">
+                                                    {% if proposal.offered_book.image_filename %}
+                                                        <img src="{{ url_for('static', filename='uploads/' + proposal.offered_book.image_filename) }}" 
+                                                             class="me-3" alt="{{ proposal.offered_book.title }}" style="width: 80px; height: 80px; object-fit: cover;">
+                                                    {% else %}
+                                                        <div class="me-3 bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                                            <i class="fas fa-book text-muted"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <h6>{{ proposal.offered_book.title }}</h6>
+                                                        <p class="mb-0 text-muted small">
+                                                            {{ proposal.offered_book.author }}<br>
+                                                            NT$ {{ proposal.offered_book.price }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        {% if proposal.message %}
+                                            <div class="mt-3">
+                                                <h6><i class="fas fa-comment"></i> 交換留言：</h6>
+                                                <div class="alert alert-light">
+                                                    {{ proposal.message }}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        {% if proposal.status == 'pending' %}
+                                            <div class="mt-3">
+                                                <div class="btn-group" role="group">
+                                                    <a href="{{ url_for('respond_exchange', proposal_id=proposal.id, action='accept') }}" 
+                                                       class="btn btn-success"
+                                                       onclick="return confirm('確定要接受這個交換提議嗎？接受後您的書籍將標記為已售出。')">
+                                                        <i class="fas fa-check"></i> 接受交換
+                                                    </a>
+                                                    <a href="{{ url_for('respond_exchange', proposal_id=proposal.id, action='reject') }}" 
+                                                       class="btn btn-danger"
+                                                       onclick="return confirm('確定要拒絕這個交換提議嗎？')">
+                                                        <i class="fas fa-times"></i> 拒絕交換
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        {% elif proposal.response_timestamp %}
+                                            <div class="mt-2">
+                                                <small class="text-muted">
+                            <i class="fas fa-clock"></i> 回覆時間：{{ proposal.response_timestamp|localtime('%Y-%m-%d %H:%M') }}
+                                                </small>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-inbox fa-5x text-muted mb-3"></i>
+                                <h4 class="text-muted">還沒有收到交換提議</h4>
+                                <p class="text-muted">當有人想要交換您的書籍時，提議會顯示在這裡</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- 發出的提議 -->
+                <div class="tab-pane fade" id="sent" role="tabpanel">
+                    <div class="mt-4">
+                        {% if sent_proposals %}
+                            {% for proposal in sent_proposals %}
+                                <div class="card mb-3 {% if proposal.status == 'pending' %}border-info{% elif proposal.status == 'accepted' %}border-success{% else %}border-secondary{% endif %}">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0">
+                                                <i class="fas fa-user"></i> 向 {{ proposal.owner.username }} 提議交換
+                                            </h6>
+                                            <small class="text-muted">
+                        <i class="fas fa-clock"></i> {{ proposal.timestamp|localtime('%Y-%m-%d %H:%M') }}
+                                            </small>
+                                        </div>
+                                        <span class="badge {% if proposal.status == 'pending' %}bg-info{% elif proposal.status == 'accepted' %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {% if proposal.status == 'pending' %}等待回覆
+                                            {% elif proposal.status == 'accepted' %}已接受
+                                            {% elif proposal.status == 'rejected' %}已拒絕
+                                            {% else %}已完成{% endif %}
+                                        </span>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <!-- 您想要的書 -->
+                                            <div class="col-md-6">
+                                                <h6 class="text-primary">您想要：</h6>
+                                                <div class="d-flex">
+                                                    {% if proposal.wanted_book.image_filename %}
+                                                        <img src="{{ url_for('static', filename='uploads/' + proposal.wanted_book.image_filename) }}" 
+                                                             class="me-3" alt="{{ proposal.wanted_book.title }}" style="width: 80px; height: 80px; object-fit: cover;">
+                                                    {% else %}
+                                                        <div class="me-3 bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                                            <i class="fas fa-book text-muted"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <h6>{{ proposal.wanted_book.title }}</h6>
+                                                        <p class="mb-0 text-muted small">
+                                                            {{ proposal.wanted_book.author }}<br>
+                                                            NT$ {{ proposal.wanted_book.price }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- 您提供的書 -->
+                                            <div class="col-md-6">
+                                                <h6 class="text-success">您提供：</h6>
+                                                <div class="d-flex">
+                                                    {% if proposal.offered_book.image_filename %}
+                                                        <img src="{{ url_for('static', filename='uploads/' + proposal.offered_book.image_filename) }}" 
+                                                             class="me-3" alt="{{ proposal.offered_book.title }}" style="width: 80px; height: 80px; object-fit: cover;">
+                                                    {% else %}
+                                                        <div class="me-3 bg-light d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                                                            <i class="fas fa-book text-muted"></i>
+                                                        </div>
+                                                    {% endif %}
+                                                    <div>
+                                                        <h6>{{ proposal.offered_book.title }}</h6>
+                                                        <p class="mb-0 text-muted small">
+                                                            {{ proposal.offered_book.author }}<br>
+                                                            NT$ {{ proposal.offered_book.price }}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        {% if proposal.message %}
+                                            <div class="mt-3">
+                                                <h6><i class="fas fa-comment"></i> 您的留言：</h6>
+                                                <div class="alert alert-light">
+                                                    {{ proposal.message }}
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        {% if proposal.response_timestamp %}
+                                            <div class="mt-2">
+                                                <small class="text-muted">
+                            <i class="fas fa-clock"></i> 回覆時間：{{ proposal.response_timestamp|localtime('%Y-%m-%d %H:%M') }}
+                                                </small>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="fas fa-paper-plane fa-5x text-muted mb-3"></i>
+                                <h4 class="text-muted">還沒有發出交換提議</h4>
+                                <p class="text-muted">去<a href="{{ url_for('index') }}">瀏覽書籍</a>，找到喜歡的書籍提議交換吧！</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

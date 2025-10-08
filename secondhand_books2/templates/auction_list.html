@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}拍賣列表 - 二手書交易平台{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    <i class="fas fa-gavel text-warning"></i> 拍賣競標
+                </h2>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('my_auctions') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user"></i> 我的拍賣
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- 篩選選項 -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-2">
+                            <label for="status" class="form-label">狀態</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="" {% if current_status == '' %}selected{% endif %}>進行中</option>
+                                <option value="all" {% if current_status == 'all' %}selected{% endif %}>全部</option>
+                                <option value="active" {% if current_status == 'active' %}selected{% endif %}>進行中</option>
+                                <option value="ended" {% if current_status == 'ended' %}selected{% endif %}>已結束</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="campus" class="form-label">校區</label>
+                            <select class="form-select" id="campus" name="campus">
+                                <option value="" {% if not current_campus %}selected{% endif %}>全部校區</option>
+                                {% for campus in campus_list %}
+                                    <option value="{{ campus }}" {% if current_campus == campus %}selected{% endif %}>{{ campus }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="search" class="form-label">搜索</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   placeholder="書名、作者、系所..." value="{{ current_search or '' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="sort" class="form-label">排序</label>
+                            <select class="form-select" id="sort" name="sort">
+                                <option value="end_time" {% if current_sort == 'end_time' %}selected{% endif %}>結束時間</option>
+                                <option value="start_time" {% if current_sort == 'start_time' %}selected{% endif %}>開始時間</option>
+                                <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>價格由低到高</option>
+                                <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>價格由高到低</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> 搜尋
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 拍賣列表 -->
+            {% if auctions.items %}
+                <div class="row">
+                    {% for auction in auctions.items %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 shadow-sm auction-card">
+                                <!-- 狀態標籤 -->
+                                <div class="position-relative">
+                                    {% if auction.book.image_filename %}
+                                        <img src="{{ url_for('static', filename='uploads/' + auction.book.image_filename) }}" 
+                                             class="card-img-top" alt="{{ auction.book.title }}" style="height: 200px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 200px;">
+                                            <i class="fas fa-book fa-3x text-muted"></i>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <!-- 狀態徽章 -->
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        {% if auction.status == 'active' %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-play"></i> 進行中
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-stop"></i> 已結束
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title">{{ auction.book.title }}</h6>
+                                    <p class="card-text text-muted small mb-2">{{ auction.book.author }}</p>
+                                    
+                                    <!-- 價格信息 -->
+                                    <div class="price-info mb-3">
+                                        <div class="row text-center">
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">起標價</small>
+                                                <strong class="text-primary">${{ auction.starting_price }}</strong>
+                                            </div>
+                                            <div class="col-6">
+                                                <small class="text-muted d-block">目前價格</small>
+                                                <strong class="text-success">
+                                                    {% if auction.current_price %}
+                                                        ${{ auction.current_price }}
+                                                    {% else %}
+                                                        ${{ auction.starting_price }}
+                                                    {% endif %}
+                                                </strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 時間信息 -->
+                                    <div class="time-info mb-3">
+                                        {% if auction.status == 'active' %}
+                                            <small class="text-warning">
+                                                <i class="fas fa-clock"></i> 
+結束時間：{{ auction.end_time|localtime('%m-%d %H:%M') }}
+                                            </small>
+                                        {% else %}
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar-times"></i> 
+已於 {{ auction.end_time|localtime('%m-%d %H:%M') }} 結束
+                                            </small>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- 其他信息 -->
+                                    <div class="book-info mb-3">
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-map-marker-alt"></i> {{ auction.book.campus }}
+                                        </small>
+                                        <small class="text-muted d-block">
+                                            <i class="fas fa-user"></i> {{ auction.book.owner.username }}
+                                        </small>
+                                        {% if auction.bids.count() > 0 %}
+                                            <small class="text-info d-block">
+                                                <i class="fas fa-users"></i> {{ auction.bids.count() }} 次出價
+                                            </small>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- 按鈕 -->
+                                    <div class="mt-auto">
+                                        <a href="{{ url_for('auction_detail', auction_id=auction.id) }}" 
+                                           class="btn btn-outline-primary btn-sm w-100">
+                                            <i class="fas fa-eye"></i> 查看詳情
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- 分頁 -->
+                {% if auctions.pages > 1 %}
+                    <nav aria-label="拍賣分頁">
+                        <ul class="pagination justify-content-center">
+                            {% if auctions.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('auction_list', page=auctions.prev_num, **request.args) }}">
+                                        <i class="fas fa-chevron-left"></i> 上一頁
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for page_num in auctions.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != auctions.page %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('auction_list', page=page_num, **request.args) }}">
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ page_num }}</span>
+                                        </li>
+                                    {% endif %}
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if auctions.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('auction_list', page=auctions.next_num, **request.args) }}">
+                                        下一頁 <i class="fas fa-chevron-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-gavel fa-5x text-muted"></i>
+                    </div>
+                    <h4 class="text-muted">目前沒有拍賣商品</h4>
+                    <p class="text-muted">暫時沒有符合條件的拍賣商品</p>
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('my_book_lists') }}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 去我的書籍創建拍賣
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.auction-card {
+    transition: transform 0.2s;
+}
+
+.auction-card:hover {
+    transform: translateY(-2px);
+}
+
+.price-info {
+    background-color: #f8f9fa;
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+}
+</style>
+{% endblock %}

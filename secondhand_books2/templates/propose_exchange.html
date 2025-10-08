@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}提議交換 - {{ wanted_book.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-exchange-alt me-2"></i>
+                        提議交換書籍
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- 想要的書籍信息 -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5 class="text-primary">您想要的書籍：</h5>
+                            <div class="card border-primary">
+                                <div class="row g-0">
+                                    <div class="col-md-4">
+                                        {% if wanted_book.image_filename %}
+                                            <img src="{{ url_for('static', filename='uploads/' + wanted_book.image_filename) }}" 
+                                                 class="img-fluid rounded-start" alt="{{ wanted_book.title }}" style="height: 150px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="d-flex align-items-center justify-content-center bg-light rounded-start" style="height: 150px;">
+                                                <i class="fas fa-book fa-3x text-muted"></i>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="card-body">
+                                            <h6 class="card-title">{{ wanted_book.title }}</h6>
+                                            <p class="card-text">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-user"></i> {{ wanted_book.author }}<br>
+                                                    <i class="fas fa-map-marker-alt"></i> {{ wanted_book.campus }}校區<br>
+                                                    <i class="fas fa-dollar-sign"></i> NT$ {{ wanted_book.price }}
+                                                </small>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 交換表單 -->
+                    <form action="{{ url_for('submit_exchange_proposal') }}" method="POST">
+                        <input type="hidden" name="wanted_book_id" value="{{ wanted_book.id }}">
+                        
+                        <div class="mb-4">
+                            <h5 class="text-success">選擇您要提供的書籍：</h5>
+                            <div class="row">
+                                {% for book in available_books %}
+                                    <div class="col-md-6 col-lg-4 mb-3">
+                                        <div class="card h-100">
+                                            <input type="radio" name="offered_book_id" value="{{ book.id }}" id="book_{{ book.id }}" class="d-none" required>
+                                            <label for="book_{{ book.id }}" class="card-label" style="cursor: pointer;">
+                                                {% if book.image_filename %}
+                                                    <img src="{{ url_for('static', filename='uploads/' + book.image_filename) }}" 
+                                                         class="card-img-top" alt="{{ book.title }}" style="height: 150px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                                        <i class="fas fa-book fa-3x text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="card-body">
+                                                    <h6 class="card-title">{{ book.title }}</h6>
+                                                    <p class="card-text">
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-user"></i> {{ book.author }}<br>
+                                                            <i class="fas fa-dollar-sign"></i> NT$ {{ book.price }}
+                                                        </small>
+                                                    </p>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="message" class="form-label">
+                                <i class="fas fa-comment"></i> 交換留言（選填）
+                            </label>
+                            <textarea name="message" id="message" class="form-control" rows="4" 
+                                      placeholder="您可以在這裡說明交換的原因、書籍狀況或其他想說的話..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('book_detail', book_id=wanted_book.id) }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> 取消
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-paper-plane"></i> 發送交換提議
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card-label:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: all 0.2s ease;
+}
+
+input[type="radio"]:checked + .card-label {
+    border: 3px solid #ffc107;
+    background-color: #fff3cd;
+}
+
+input[type="radio"]:checked + .card-label .card-body {
+    background-color: #fff3cd;
+}
+</style>
+{% endblock %}

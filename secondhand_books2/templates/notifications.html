@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+{% block title %}通知中心{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- 頁面標題 -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <h2 class="mb-0">
+                    <i class="fas fa-bell me-2 text-primary"></i>通知中心
+                </h2>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="notification-stats">
+                        {% set unread_count = notifications|selectattr('is_read', 'equalto', false)|list|length %}
+                        <span class="badge bg-primary fs-6 px-3 py-2">
+                            {{ unread_count }} 條未讀通知
+                        </span>
+                    </div>
+                    {% if notifications %}
+                    <div class="notification-actions-header">
+                        {% if unread_count > 0 %}
+                        <a href="{{ url_for('mark_all_notifications_read') }}" 
+                           class="btn btn-outline-primary btn-sm me-2"
+                           onclick="return confirm('確定要將所有通知標記為已讀嗎？')">
+                            <i class="fas fa-check-double me-1"></i>全部已讀
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('clear_all_notifications') }}" 
+                           class="btn btn-outline-danger btn-sm"
+                           onclick="return confirm('確定要清除所有通知嗎？此操作無法復原。')">
+                            <i class="fas fa-trash me-1"></i>清除全部
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知列表 -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm" style="border-radius: 12px;">
+                <div class="card-body p-0">
+                    {% if notifications %}
+                    <div class="notification-list">
+                        {% for notification in notifications %}
+                        <div class="notification-item {% if not notification.is_read %}unread{% endif %}" 
+                             style="border-bottom: 1px solid #f0f0f0; transition: all 0.3s ease;">
+                            <div class="d-flex align-items-start p-4">
+                                <!-- 通知圖標 -->
+                                <div class="notification-icon me-3 mt-1">
+                                    {% if notification.type == 'comment' %}
+                                    <div class="icon-wrapper bg-primary">
+                                        <i class="fas fa-comment text-white"></i>
+                                    </div>
+                                    {% elif notification.type == 'reply' %}
+                                    <div class="icon-wrapper bg-success">
+                                        <i class="fas fa-reply text-white"></i>
+                                    </div>
+                                    {% elif notification.type == 'purchase' or notification.type == 'purchase_request' %}
+                                    <div class="icon-wrapper bg-warning">
+                                        <i class="fas fa-shopping-cart text-white"></i>
+                                    </div>
+                                    {% elif notification.type == 'purchase_confirmed' %}
+                                    <div class="icon-wrapper bg-success">
+                                        <i class="fas fa-check-circle text-white"></i>
+                                    </div>
+                                    {% elif notification.type == 'purchase_rejected' %}
+                                    <div class="icon-wrapper bg-danger">
+                                        <i class="fas fa-times-circle text-white"></i>
+                                    </div>
+                                    {% elif notification.type == 'auction_bid' %}
+                                    <div class="icon-wrapper bg-info">
+                                        <i class="fas fa-gavel text-white"></i>
+                                    </div>
+                                    {% elif notification.type == 'auction_outbid' %}
+                                    <div class="icon-wrapper bg-warning">
+                                        <i class="fas fa-exclamation-triangle text-white"></i>
+                                    </div>
+                                    {% elif notification.type == 'auction_ended' or notification.type == 'auction_sold' %}
+                                    <div class="icon-wrapper bg-secondary">
+                                        <i class="fas fa-flag-checkered text-white"></i>
+                                    </div>
+                                    {% elif notification.type == 'book_update' %}
+                                    <div class="icon-wrapper bg-primary">
+                                        <i class="fas fa-edit text-white"></i>
+                                    </div>
+                                    {% else %}
+                                    <div class="icon-wrapper bg-info">
+                                        <i class="fas fa-info text-white"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- 通知內容 -->
+                                <div class="notification-content flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <p class="notification-message mb-0 fw-{% if not notification.is_read %}bold{% else %}normal{% endif %}">
+                                            {{ notification.message }}
+                                        </p>
+                                        {% if not notification.is_read %}
+                                        <span class="badge bg-primary ms-2">新</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="notification-meta d-flex align-items-center justify-content-between">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+{{ notification.timestamp|localtime('%Y-%m-%d %H:%M') }}
+                                        </small>
+                                        
+                                        <div class="notification-actions">
+                                            {% if notification.related_id %}
+                                                {% if notification.type == 'purchase_request' and current_user.role == 'seller' %}
+                                                <a href="{{ url_for('purchase_requests') }}" 
+                                                   class="btn btn-sm btn-outline-primary me-2">
+                                                    <i class="fas fa-shopping-cart me-1"></i>管理請求
+                                                </a>
+                                                {% elif notification.type in ['purchase_confirmed', 'purchase_rejected'] %}
+                                                <a href="{{ url_for('book_detail', book_id=notification.related_id) }}" 
+                                                   class="btn btn-sm btn-outline-primary me-2">
+                                                    <i class="fas fa-eye me-1"></i>查看書籍
+                                                </a>
+                                                {% elif notification.type in ['auction_bid', 'auction_outbid', 'auction_ended', 'auction_sold'] %}
+                                                <a href="{{ url_for('auction_detail', auction_id=notification.related_id) }}" 
+                                                   class="btn btn-sm btn-outline-primary me-2">
+                                                    <i class="fas fa-gavel me-1"></i>查看拍賣
+                                                </a>
+                                                {% else %}
+                                                <a href="{{ url_for('book_detail', book_id=notification.related_id) }}" 
+                                                   class="btn btn-sm btn-outline-primary me-2">
+                                                    <i class="fas fa-eye me-1"></i>查看
+                                                </a>
+                                                {% endif %}
+                                            {% endif %}
+                                            
+                                            <div class="btn-group" role="group">
+                                                {% if not notification.is_read %}
+                                                <a href="{{ url_for('mark_notification_read', notification_id=notification.id) }}" 
+                                                   class="btn btn-sm btn-outline-success"
+                                                   title="標記已讀">
+                                                    <i class="fas fa-check"></i>
+                                                </a>
+                                                {% endif %}
+                                                <a href="{{ url_for('delete_notification', notification_id=notification.id) }}" 
+                                                   class="btn btn-sm btn-outline-danger"
+                                                   onclick="return confirm('確定要刪除此通知嗎？')"
+                                                   title="刪除通知">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <!-- 無通知時的顯示 -->
+                    <div class="text-center py-5">
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash fa-4x text-muted mb-4"></i>
+                            <h4 class="text-muted mb-3">暫無通知</h4>
+                            <p class="text-muted mb-4">當有新的留言或互動時，您會在這裡收到通知</p>
+                            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                                <i class="fas fa-home me-2"></i>返回首頁
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 自定義樣式 -->
+<style>
+.notification-item {
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 15px;
+    background: #ffffff;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    cursor: pointer;
+    position: relative;
+}
+
+.notification-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-color: #007bff;
+    background-color: #f8f9fa;
+}
+
+.notification-item.unread {
+    border-left: 4px solid #007bff;
+    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+}
+
+.notification-item.unread::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 8px;
+    height: 8px;
+    background: #007bff;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.notification-item:last-child {
+    border-bottom: none !important;
+}
+
+.icon-wrapper {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.notification-message {
+    font-size: 16px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.notification-item.unread .notification-message {
+    color: #000;
+}
+
+.notification-stats .badge {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.notification-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.notification-actions-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.empty-state {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 60px 20px;
+    text-align: center;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.btn-group .btn {
+    border-radius: 6px !important;
+}
+
+.btn-group .btn:not(:last-child) {
+    margin-right: 4px;
+}
+
+@media (max-width: 768px) {
+    .notification-item {
+        padding: 15px;
+    }
+    
+    .icon-wrapper {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+    
+    .notification-message {
+        font-size: 14px;
+    }
+    
+    .notification-actions {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .notification-actions .btn {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+    
+    .notification-actions-header {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .notification-actions-header .btn {
+        width: 100%;
+    }
+    
+    .notification-meta {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.5rem;
+    }
+}
+</style>
+
+<script>
+// 點擊通知項目時的處理
+document.addEventListener('DOMContentLoaded', function() {
+    const notificationItems = document.querySelectorAll('.notification-item');
+    
+    notificationItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            // 如果點擊的是按鈕，不觸發整個項目的點擊事件
+            if (e.target.closest('.btn')) {
+                return;
+            }
+            
+            // 可以在這裡添加點擊通知項目的邏輯
+            // 例如：跳轉到相關頁面或標記為已讀
+        });
+    });
+});
+</script>
+{% endblock %}

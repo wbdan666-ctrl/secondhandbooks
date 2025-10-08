@@ -1,0 +1,40 @@
+# 銘傳二手書交易平台 - Python依賴套件清單
+# =============================================
+# 
+# 此文件列出了運行銘傳二手書交易平台所需的所有Python套件及其版本
+# 使用方式：pip install -r requirements.txt
+# 
+# 套件說明：
+# - Flask：Python Web框架，提供路由、模板等核心功能
+# - Flask-SQLAlchemy：Flask的SQLAlchemy擴展，用於資料庫ORM
+# - Flask-Login：用戶認證和會話管理
+# - Flask-WTF：表單處理和CSRF保護
+# - WTForms：表單驗證和渲染
+# - Werkzeug：WSGI工具庫，Flask的底層依賴
+# - Pillow：圖片處理庫，用於處理上傳的書籍封面圖片
+# 
+# 版本說明：
+# - 所有版本都確保相容性和穩定性
+# - 建議在虛擬環境中安裝，避免與系統套件衝突
+# 
+# 更新日期：2025/01/21
+# =============================================
+
+# Web框架核心
+Flask==2.3.3                # Python微型Web框架，提供路由、模板、請求處理等功能
+
+# 資料庫相關
+Flask-SQLAlchemy==3.0.5     # Flask的SQLAlchemy擴展，提供ORM功能和資料庫操作
+
+# 用戶認證
+Flask-Login==0.6.3          # 用戶會話管理，提供登入、登出、用戶狀態管理功能
+
+# 表單處理
+Flask-WTF==1.1.1            # Flask的WTForms整合，提供表單處理和CSRF保護
+WTForms==3.0.1              # 表單驗證和渲染庫，支援多種表單字段和驗證器
+
+# 工具庫
+Werkzeug==2.3.7             # WSGI工具庫，Flask的核心依賴，提供請求/響應處理
+
+# 圖片處理
+Pillow==10.0.1              # Python圖片處理庫，用於處理用戶上傳的書籍封面圖片

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}交換歷史 - 二手書交易平台{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="mb-4">
+                <i class="fas fa-history text-info me-2"></i>
+                交換歷史記錄
+            </h2>
+            
+            {% if exchanges %}
+                <div class="row">
+                    {% for exchange in exchanges %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card border-success">
+                                <div class="card-header bg-success text-white">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-check-circle"></i> 交換完成
+                                        <small class="float-end">
+                                            {{ exchange.exchange_date|localtime('%Y-%m-%d') }}
+                                        </small>
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <!-- 您交換出去的書 -->
+                                        <div class="col-12 mb-3">
+                                            <h6 class="text-danger">
+                                                <i class="fas fa-arrow-up"></i> 您交換出去的書籍
+                                            </h6>
+                                            <div class="d-flex align-items-center">
+                                                {% if exchange.book_given.image_filename %}
+                                                    <img src="{{ url_for('static', filename='uploads/' + exchange.book_given.image_filename) }}" 
+                                                         class="me-3" alt="{{ exchange.book_given.title }}" 
+                                                         style="width: 60px; height: 60px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="me-3 bg-light d-flex align-items-center justify-content-center" 
+                                                         style="width: 60px; height: 60px;">
+                                                        <i class="fas fa-book text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="mb-1">{{ exchange.book_given.title }}</h6>
+                                                    <p class="mb-0 text-muted small">
+                                                        {{ exchange.book_given.author }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- 交換箭頭 -->
+                                        <div class="col-12 text-center mb-3">
+                                            <i class="fas fa-exchange-alt fa-2x text-warning"></i>
+                                        </div>
+                                        
+                                        <!-- 您獲得的書 -->
+                                        <div class="col-12 mb-3">
+                                            <h6 class="text-success">
+                                                <i class="fas fa-arrow-down"></i> 您獲得的書籍
+                                            </h6>
+                                            <div class="d-flex align-items-center">
+                                                {% if exchange.book_received.image_filename %}
+                                                    <img src="{{ url_for('static', filename='uploads/' + exchange.book_received.image_filename) }}" 
+                                                         class="me-3" alt="{{ exchange.book_received.title }}" 
+                                                         style="width: 60px; height: 60px; object-fit: cover;">
+                                                {% else %}
+                                                    <div class="me-3 bg-light d-flex align-items-center justify-content-center" 
+                                                         style="width: 60px; height: 60px;">
+                                                        <i class="fas fa-book text-muted"></i>
+                                                    </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h6 class="mb-1">{{ exchange.book_received.title }}</h6>
+                                                    <p class="mb-0 text-muted small">
+                                                        {{ exchange.book_received.author }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <!-- 交換對象 -->
+                                        <div class="col-12">
+                                            <div class="alert alert-light mb-0">
+                                                <small>
+                                                    <i class="fas fa-user"></i> 
+                                                    交換對象：<strong>{{ exchange.other_user.username }}</strong>
+                                                    <br>
+                                                    <i class="fas fa-clock"></i> 
+                                                    完成時間：{{ exchange.exchange_date|localtime('%Y-%m-%d %H:%M') }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- 統計信息 -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">
+                                    <i class="fas fa-chart-bar text-primary"></i> 交換統計
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="stat-item">
+                                            <h3 class="text-success">{{ exchanges|length }}</h3>
+                                            <p class="text-muted mb-0">總交換次數</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-item">
+                                            <h3 class="text-info">{{ exchanges|length }}</h3>
+                                            <p class="text-muted mb-0">書籍流通數</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="stat-item">
+                                            <h3 class="text-warning">{{ (exchanges|map(attribute='other_user')|list|unique|length) }}</h3>
+                                            <p class="text-muted mb-0">交換夥伴數</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-5x text-muted mb-3"></i>
+                    <h4 class="text-muted">還沒有交換記錄</h4>
+                    <p class="text-muted mb-4">開始您的第一次書籍交換吧！</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary">
+                            <i class="fas fa-search"></i> 瀏覽書籍
+                        </a>
+                        <a href="{{ url_for('exchange_proposals') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-exchange-alt"></i> 查看交換提議
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-item {
+    padding: 1rem;
+}
+
+.stat-item h3 {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.alert-light {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+}
+</style>
+{% endblock %}

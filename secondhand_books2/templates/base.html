@@ -1,0 +1,609 @@
+<!--
+二手書交易平台基礎模板
+
+此模板為所有頁面的基礎模板，包含：
+- 網站標題和導航欄
+- 用戶認證狀態顯示
+- 響應式設計和Bootstrap樣式
+- 搜尋功能
+- 通知系統
+
+作者：系統開發團隊
+創建日期：2024年
+-->
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <!-- 網頁基本設定 -->
+    <meta charset="UTF-8">
+    <title>{% block title %}{% endblock %} - 銘傳二手書交易網</title>
+    
+    <!-- 引入Bootstrap CSS框架 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 引入Font Awesome圖標庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <!-- 自定義樣式 -->
+    <style>
+        /* CSS變數定義 - 定義網站主要顏色 */
+        :root {
+            --youtube-red: #FF0000;        /* 主要紅色 */
+            --youtube-black: #212121;      /* 主要黑色 */
+            --youtube-white: #FFFFFF;      /* 主要白色 */
+            --youtube-light-gray: #F9F9F9; /* 淺灰色背景 */
+        }
+        
+        /* 全域樣式設定 */
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background-color: var(--youtube-light-gray);
+        }
+        
+        /* 導航欄樣式 */
+        .navbar-youtube {
+            background-color: var(--youtube-white);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 0.75rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        /* 網站品牌標誌樣式 */
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--youtube-black);
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+        
+        /* 品牌圖標樣式 */
+        .navbar-brand i {
+            color: var(--youtube-red);
+            margin-right: 0.5rem;
+            font-size: 1.8rem;
+        }
+        
+        /* 品牌懸停效果 */
+        .navbar-brand:hover {
+            color: var(--youtube-red);
+            text-decoration: none;
+        }
+        
+        /* 搜尋表單容器樣式 */
+        .search-form {
+            flex-grow: 1;
+            max-width: 600px;
+            margin: 0 2rem;
+        }
+        
+        /* 搜尋輸入群組樣式 */
+        .search-input-group {
+            display: flex;
+        }
+        
+        /* 搜尋輸入框樣式 */
+        .search-input {
+            border-radius: 20px 0 0 20px;
+            border: 1px solid #ccc;
+        }
+        
+        /* 搜尋按鈕樣式 */
+        .search-button {
+            border-radius: 0 20px 20px 0;
+            background-color: #f8f8f8;
+            border: 1px solid #ccc;
+            border-left: none;
+        }
+        
+        /* 導航連結樣式 */
+        .nav-link {
+            color: var(--youtube-black);
+            margin: 0 4px;
+            padding: 8px 16px !important;
+            border-radius: 8px;
+            background-color: transparent;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        /* 導航連結懸停效果 */
+        .nav-link:hover {
+            background-color: #f0f0f0;
+            border-color: #e0e0e0;
+            color: var(--youtube-black);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        /* 導航連結激活狀態 */
+        .nav-link:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        /* 登入按鈕樣式 */
+        .btn-signin {
+            background-color: var(--youtube-white);
+            color: var(--youtube-red);
+            border: 1px solid var(--youtube-red);
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 8px 16px;
+            margin: 0 4px;
+            transition: all 0.2s ease;
+        }
+        
+        /* 登入按鈕懸停效果 */
+        .btn-signin:hover {
+            background-color: rgba(255,0,0,0.05);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(255,0,0,0.2);
+        }
+        
+        /* 登入按鈕激活狀態 */
+        .btn-signin:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(255,0,0,0.2);
+        }
+        
+        /* 用戶頭像樣式 */
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #1a73e8;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border: 2px solid #e0e0e0;
+            transition: all 0.2s ease;
+        }
+        
+        /* 用戶頭像懸停效果 */
+        .user-avatar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-color: #1a73e8;
+        }
+        
+        /* 下拉按鈕樣式 */
+        .dropdown-toggle {
+            margin: 0 5px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            transition: all 0.2s ease;
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 500;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .dropdown-toggle:hover {
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        
+        .dropdown-toggle:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        /* 導航欄切換按鈕樣式 */
+        .navbar-toggler {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            background-color: #f8f9fa;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-toggler:hover {
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        
+        .navbar-toggler:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+        }
+        
+        /* 統一按鈕樣式 - 為所有按鈕添加小框框 */
+        .btn {
+            border-radius: 8px !important;
+            border: 1px solid transparent !important;
+            padding: 8px 16px !important;
+            font-weight: 500 !important;
+            transition: all 0.2s ease !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+        }
+        
+        /* 按鈕懸停效果 */
+        .btn:hover {
+            transform: translateY(-1px) !important;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15) !important;
+        }
+        
+        /* 按鈕激活狀態 */
+        .btn:active {
+            transform: translateY(0) !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
+        }
+        
+        /* 小尺寸按鈕 */
+        .btn-sm {
+            padding: 6px 12px !important;
+            font-size: 0.875rem !important;
+        }
+        
+        /* 大尺寸按鈕 */
+        .btn-lg {
+            padding: 12px 24px !important;
+            font-size: 1.125rem !important;
+        }
+        
+        /* 主要按鈕樣式 */
+        .btn-primary {
+            background-color: #007bff !important;
+            border-color: #007bff !important;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0056b3 !important;
+            border-color: #0056b3 !important;
+        }
+        
+        /* 成功按鈕樣式 */
+        .btn-success {
+            background-color: #28a745 !important;
+            border-color: #28a745 !important;
+        }
+        
+        .btn-success:hover {
+            background-color: #1e7e34 !important;
+            border-color: #1e7e34 !important;
+        }
+        
+        /* 警告按鈕樣式 */
+        .btn-warning {
+            background-color: #ffc107 !important;
+            border-color: #ffc107 !important;
+            color: #212529 !important;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e0a800 !important;
+            border-color: #e0a800 !important;
+            color: #212529 !important;
+        }
+        
+        /* 危險按鈕樣式 */
+        .btn-danger {
+            background-color: #dc3545 !important;
+            border-color: #dc3545 !important;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c82333 !important;
+            border-color: #c82333 !important;
+        }
+        
+        /* 信息按鈕樣式 */
+        .btn-info {
+            background-color: #17a2b8 !important;
+            border-color: #17a2b8 !important;
+        }
+        
+        .btn-info:hover {
+            background-color: #138496 !important;
+            border-color: #138496 !important;
+        }
+        
+        /* 次要按鈕樣式 */
+        .btn-secondary {
+            background-color: #6c757d !important;
+            border-color: #6c757d !important;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #545b62 !important;
+            border-color: #545b62 !important;
+        }
+        
+        /* 淺色按鈕樣式 */
+        .btn-light {
+            background-color: #f8f9fa !important;
+            border-color: #f8f9fa !important;
+            color: #212529 !important;
+        }
+        
+        .btn-light:hover {
+            background-color: #e2e6ea !important;
+            border-color: #e2e6ea !important;
+            color: #212529 !important;
+        }
+        
+        /* 外框按鈕樣式 */
+        .btn-outline-primary {
+            background-color: transparent !important;
+            border-color: #007bff !important;
+            color: #007bff !important;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: #007bff !important;
+            border-color: #007bff !important;
+            color: #fff !important;
+        }
+        
+        .btn-outline-success {
+            background-color: transparent !important;
+            border-color: #28a745 !important;
+            color: #28a745 !important;
+        }
+        
+        .btn-outline-success:hover {
+            background-color: #28a745 !important;
+            border-color: #28a745 !important;
+            color: #fff !important;
+        }
+        
+        .btn-outline-warning {
+            background-color: transparent !important;
+            border-color: #ffc107 !important;
+            color: #ffc107 !important;
+        }
+        
+        .btn-outline-warning:hover {
+            background-color: #ffc107 !important;
+            border-color: #ffc107 !important;
+            color: #212529 !important;
+        }
+        
+        .btn-outline-danger {
+            background-color: transparent !important;
+            border-color: #dc3545 !important;
+            color: #dc3545 !important;
+        }
+        
+        .btn-outline-danger:hover {
+            background-color: #dc3545 !important;
+            border-color: #dc3545 !important;
+            color: #fff !important;
+        }
+        
+        .btn-outline-info {
+            background-color: transparent !important;
+            border-color: #17a2b8 !important;
+            color: #17a2b8 !important;
+        }
+        
+        .btn-outline-info:hover {
+            background-color: #17a2b8 !important;
+            border-color: #17a2b8 !important;
+            color: #fff !important;
+        }
+        
+        .btn-outline-secondary {
+            background-color: transparent !important;
+            border-color: #6c757d !important;
+            color: #6c757d !important;
+        }
+        
+        .btn-outline-secondary:hover {
+            background-color: #6c757d !important;
+            border-color: #6c757d !important;
+            color: #fff !important;
+        }
+        
+        /* 連結按鈕樣式 */
+        .btn-link {
+            background-color: transparent !important;
+            border-color: transparent !important;
+            color: #007bff !important;
+            text-decoration: none !important;
+        }
+        
+        .btn-link:hover {
+            background-color: rgba(0,123,255,0.1) !important;
+            border-color: transparent !important;
+            color: #0056b3 !important;
+            text-decoration: none !important;
+        }
+        
+        /* 按鈕群組樣式 */
+        .btn-group .btn {
+            border-radius: 0 !important;
+        }
+        
+        .btn-group .btn:first-child {
+            border-radius: 8px 0 0 8px !important;
+        }
+        
+        .btn-group .btn:last-child {
+            border-radius: 0 8px 8px 0 !important;
+        }
+        
+        .btn-group .btn:only-child {
+            border-radius: 8px !important;
+        }
+        
+        /* 主要區塊樣式 */
+        .hero-section {
+            background-color: #f8f9fa;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- 導航欄 -->
+    <nav class="navbar navbar-expand-lg navbar-youtube">
+        <div class="container-fluid">
+            <!-- 網站品牌標誌 -->
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                銘傳二手書交易網
+            </a>
+            
+            <!-- 搜尋表單 (桌面版) -->
+            <div class="search-form d-none d-md-block">
+                <form action="{{ url_for('index') }}" method="POST" class="d-flex">
+                    <div class="input-group search-input-group">
+                        <input type="text" name="query" class="form-control search-input" placeholder="搜尋書籍...">
+                        <button class="btn search-button" type="submit">
+                            搜尋
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- 手機版導航切換按鈕 -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <!-- 導航選單 -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <!-- 基本導航項目 -->
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">瀏覽書籍</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('auction_list') }}">拍賣競標</a></li>
+                    
+                    <!-- 已登入用戶的導航項目 -->
+                    {% if current_user.is_authenticated %}
+                    <!-- 角色切換 -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('toggle_role') }}">
+                            目前身份：{% if current_user.role == 'buyer' %}買家{% else %}賣家{% endif %}
+                            <span class="badge bg-info ms-1">點擊切換</span>
+                        </a>
+                    </li>
+                    
+                    <!-- 賣家專用功能 -->
+                    {% if current_user.role == 'seller' %}
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('add_book') }}">上架書籍</a></li>
+                    {% endif %}
+                    
+                    <!-- 通知中心 -->
+                    <li class="nav-item">
+                        <a class="nav-link position-relative" href="{{ url_for('notifications') }}">
+                            通知
+                            <!-- 未讀通知數量徽章 -->
+                            {% set unread_count = current_user.notifications|selectattr('is_read', 'equalto', false)|list|length %}
+                            {% if unread_count > 0 %}
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                {{ unread_count if unread_count < 100 else '99+' }}
+                            </span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    
+                    <!-- 用戶下拉選單 -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <div class="user-avatar">{{ current_user.username[0] }}</div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <!-- 用戶信息 -->
+                            <li><span class="dropdown-item-text">{{ current_user.username }}</span></li>
+                            <li><span class="dropdown-item-text text-muted">{{ current_user.campus }}校區</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            
+                            <!-- 個人功能 -->
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}">個人資料</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('favorites') }}">我的收藏</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_book_lists') }}">我的書單</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            
+                            <!-- 交易功能 -->
+                            <li><a class="dropdown-item" href="{{ url_for('exchange_proposals') }}">交換提議</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('exchange_history') }}">交換歷史</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('my_auctions') }}">我的拍賣</a></li>
+                            
+                            <!-- 賣家專用功能 -->
+                            {% if current_user.role == 'seller' %}
+                            <li><a class="dropdown-item" href="{{ url_for('purchase_requests') }}">購買請求</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            
+                            <!-- 登出 -->
+                            <li><a class="dropdown-item" href="{{ url_for('logout') }}">登出</a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 未登入用戶的登入按鈕 -->
+                    {% else %}
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-signin" href="{{ url_for('login') }}">
+                            登入
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 主要內容區域 -->
+    <div class="container mt-4">
+        <!-- Flash 訊息顯示區域 -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flashes">
+            {% for category, message in messages %}
+            <div class="alert alert-{% if category == 'error' %}danger{% elif category == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        
+        <!-- Hero 區塊 (首頁橫幅等) -->
+        {% block hero %}{% endblock %}
+        
+        <!-- 頁面主要內容 -->
+        <div class="row">
+            <div class="col-md-12">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 網站頁尾 -->
+    <footer class="bg-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <!-- 網站介紹 -->
+                <div class="col-md-6">
+                    <h5>銘傳二手書交易平台</h5>
+                    <p>促進校園內二手書籍的買賣與流通，讓知識傳遞更環保、更經濟。</p>
+                </div>
+                <!-- 版權信息 -->
+                <div class="col-md-6 text-end">
+                    <p>© 銘傳二手書交易網</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

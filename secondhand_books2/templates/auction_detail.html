@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}拍賣詳情 - {{ auction.book.title }} - 二手書交易平台{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- 書籍信息 -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">
+                        <i class="fas fa-gavel"></i> 拍賣中的書籍
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        {% if auction.book.image_filename %}
+                            <img src="{{ url_for('static', filename='uploads/' + auction.book.image_filename) }}" 
+                                 class="img-fluid rounded" alt="{{ auction.book.title }}" style="max-height: 300px;">
+                        {% else %}
+                            <div class="placeholder-image d-flex align-items-center justify-content-center bg-secondary text-white rounded" 
+                                 style="height: 300px;">
+                                <i class="fas fa-book fa-5x"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="mb-3">{{ auction.book.title }}</h4>
+                    <div class="book-details">
+                        <p><strong>作者：</strong>{{ auction.book.author }}</p>
+                        <p><strong>狀況：</strong>{{ auction.book.condition or '未指定' }}</p>
+                        <p><strong>校區：</strong>{{ auction.book.campus }}</p>
+                        <p><strong>賣家：</strong>{{ auction.book.owner.username }}</p>
+                        <p><strong>參考價格：</strong>${{ auction.book.price }}</p>
+                        {% if auction.book.description %}
+                            <p><strong>描述：</strong>{{ auction.book.description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 拍賣信息和出價 -->
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-hammer"></i> 拍賣信息
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- 拍賣狀態 -->
+                    <div class="auction-status mb-4">
+                        {% if auction.status == 'active' %}
+                            <div class="alert alert-success">
+                                <i class="fas fa-play-circle"></i> 拍賣進行中
+                            </div>
+                        {% elif auction.status == 'ended' %}
+                            <div class="alert alert-secondary">
+                                <i class="fas fa-stop-circle"></i> 拍賣已結束
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 價格信息 -->
+                    <div class="price-info mb-4">
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h6 class="text-muted mb-1">起標價</h6>
+                                    <h4 class="text-primary mb-0">${{ auction.starting_price }}</h4>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center p-3 bg-light rounded">
+                                    <h6 class="text-muted mb-1">當前最高價</h6>
+                                    <h4 id="currentPrice" class="text-success mb-0">
+                                        {% if auction.current_price %}
+                                            ${{ auction.current_price }}
+                                        {% else %}
+                                            ${{ auction.starting_price }}
+                                        {% endif %}
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                        {% if auction.reserve_price %}
+                            <div class="text-center mt-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-shield-alt"></i> 保留價格：${{ auction.reserve_price }}
+                                </small>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 時間信息 -->
+                    <div class="time-info mb-4">
+<p><strong>開始時間：</strong>{{ auction.start_time|localtime('%Y-%m-%d %H:%M') }}</p>
+<p><strong>結束時間：</strong>{{ auction.end_time|localtime('%Y-%m-%d %H:%M') }}</p>
+                        {% if auction.status == 'active' %}
+                            <div class="countdown-timer">
+                                <div class="alert alert-warning text-center">
+                                    <i class="fas fa-clock fa-2x mb-2"></i>
+                                    <div id="countdown" class="h5 mb-0">計算中...</div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 出價表單 -->
+                    {% if auction.status == 'active' and current_user.is_authenticated and current_user.id != auction.book.owner_id %}
+                        <div class="bid-form">
+                            <form method="POST" action="{{ url_for('place_bid', auction_id=auction.id) }}">
+                                <div class="mb-3">
+                                    <label for="bid_amount" class="form-label">
+                                        <i class="fas fa-dollar-sign"></i> 出價金額
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="bid_amount" name="bid_amount" 
+                                               step="0.01" 
+                                               min="{{ ((auction.current_price or auction.starting_price) + (auction.current_price or auction.starting_price) * 0.05)|round(2, 'ceil') if (auction.current_price or auction.starting_price) * 0.05 >= 1 else (auction.current_price or auction.starting_price) + 1 }}" 
+                                               placeholder="輸入出價金額" required>
+                                    </div>
+                                    <div class="form-text" id="minBidText">
+                                        {% set current_price = auction.current_price or auction.starting_price %}
+                                        {% set min_increment = (current_price * 0.05) if (current_price * 0.05) >= 1 else 1 %}
+                                        最低出價：${{ (current_price + min_increment)|round(2) }} 
+                                        <small class="text-muted">(當前價格 + ${{ min_increment|round(2) }} 最小加價)</small>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="fas fa-hand-paper"></i> 出價
+                                </button>
+                            </form>
+                        </div>
+                    {% elif auction.status == 'active' and current_user.is_authenticated and current_user.id == auction.book.owner_id %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 這是您的拍賣商品
+                        </div>
+                    {% elif auction.status == 'ended' %}
+                        <div class="alert alert-secondary">
+                            <i class="fas fa-stop-circle"></i> 拍賣已結束
+                        </div>
+                    {% elif not current_user.is_authenticated %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-sign-in-alt"></i> 
+                            <a href="{{ url_for('login') }}">登入</a> 後才能參與出價
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 出價歷史 -->
+            {% if bids %}
+                <div class="card shadow mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-history"></i> 出價歷史
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="bid-history" style="max-height: 300px; overflow-y: auto;">
+                            {% for bid in bids %}
+                                <div class="bid-item d-flex justify-content-between align-items-center py-2 {% if loop.first %}border-bottom border-success{% else %}border-bottom{% endif %}">
+                                    <div>
+                                        <strong>{{ bid.bidder.username }}</strong>
+                                        {% if loop.first %}
+                                            <span class="badge bg-success ms-2">最高出價</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="fw-bold text-success">${{ bid.bid_amount }}</div>
+                                        <small class="text-muted">{{ bid.timestamp|localtime('%m-%d %H:%M') }}</small>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="{{ url_for('auction_list') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> 返回拍賣列表
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 倒計時和自動刷新腳本 -->
+{% if auction.status == 'active' %}
+<script>
+let refreshInterval;
+let countdownInterval;
+
+function updateCountdown() {
+const endTime = new Date('{{ auction.end_time|localtime("%Y-%m-%d %H:%M:%S") }}').getTime();
+    const now = new Date().getTime();
+    const distance = endTime - now;
+    
+    if (distance > 0) {
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        
+        let countdownHTML = '<div class="row text-center">';
+        
+        if (days > 0) {
+            countdownHTML += '<div class="col"><div class="h4 text-danger">' + days + '</div><small>天</small></div>';
+        }
+        if (hours > 0 || days > 0) {
+            countdownHTML += '<div class="col"><div class="h4 text-warning">' + hours + '</div><small>小時</small></div>';
+        }
+        countdownHTML += '<div class="col"><div class="h4 text-info">' + minutes + '</div><small>分鐘</small></div>';
+        countdownHTML += '<div class="col"><div class="h4 text-success">' + seconds + '</div><small>秒</small></div>';
+        countdownHTML += '</div>';
+        
+        document.getElementById('countdown').innerHTML = countdownHTML;
+        
+        // 當剩餘時間少於5分鐘時，增加緊迫感
+        const countdownElement = document.querySelector('.countdown-timer .alert');
+        if (distance < 5 * 60 * 1000) { // 5分鐘
+            countdownElement.className = 'alert alert-danger text-center';
+        } else if (distance < 30 * 60 * 1000) { // 30分鐘
+            countdownElement.className = 'alert alert-warning text-center';
+        }
+    } else {
+        document.getElementById('countdown').innerHTML = '<div class="h4 text-danger">拍賣已結束</div>';
+        clearInterval(countdownInterval);
+        clearInterval(refreshInterval);
+        // 拍賣結束後重新載入頁面
+        setTimeout(() => {
+            location.reload();
+        }, 3000);
+    }
+}
+
+// 自動刷新出價信息（每5秒）
+function refreshBidInfo() {
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('ajax', '1');
+        // 加入時間戳以避免瀏覽器快取，並要求不使用快取
+        url.searchParams.set('_t', Date.now().toString());
+        fetch(url.toString(), { cache: 'no-store', headers: { 'Cache-Control': 'no-store', 'Pragma': 'no-cache' } })
+        .then(response => response.json())
+        .then(data => {
+            if (data && typeof data.current_price !== 'undefined' && data.current_price !== null) {
+                // 更新當前最高價（僅限價格欄位）
+                const priceEl = document.getElementById('currentPrice');
+                if (priceEl) {
+                    const priceNum = Number(data.current_price);
+                    priceEl.textContent = '$' + (isNaN(priceNum) ? data.current_price : priceNum.toFixed(2));
+                }
+
+                // 同步更新最低出價提示與輸入的最小值
+                const minIncrement = Math.max(Number(data.current_price) * 0.05, 1.0);
+                const minRequiredBid = Number(data.current_price) + minIncrement;
+                const minTextEl = document.getElementById('minBidText');
+                if (minTextEl && !isNaN(minRequiredBid)) {
+                    minTextEl.innerHTML = `最低出價：$${minRequiredBid.toFixed(2)} <small class="text-muted">(當前價格 + $${minIncrement.toFixed(2)} 最小加價)</small>`;
+                }
+                const inputEl = document.getElementById('bid_amount');
+                if (inputEl && !isNaN(minRequiredBid)) {
+                    inputEl.min = minRequiredBid.toFixed(2);
+                }
+                
+                // 更新出價歷史（如果有新出價）
+                if (data.bid_count > {{ bids|length }}) {
+                    location.reload();
+                }
+            }
+        })
+        .catch(error => console.log('刷新出價信息失敗:', error));
+    } catch (e) {
+        console.log('組合 AJAX URL 失敗:', e);
+    }
+
+}
+
+// 啟動倒計時和自動刷新
+countdownInterval = setInterval(updateCountdown, 1000);
+refreshInterval = setInterval(refreshBidInfo, 5000); // 每5秒刷新一次
+refreshBidInfo(); // 立即執行一次，確保載入時看到最新價格
+updateCountdown(); // 立即執行一次
+
+// 頁面離開時清理定時器
+window.addEventListener('beforeunload', function() {
+    clearInterval(countdownInterval);
+    clearInterval(refreshInterval);
+});
+</script>
+{% endif %}
+{% endblock %}

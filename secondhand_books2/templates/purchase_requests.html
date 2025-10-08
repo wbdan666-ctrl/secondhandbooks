@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}購買請求管理{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-shopping-cart"></i> 購買請求管理</h2>
+                <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-home"></i> 返回首頁
+                </a>
+            </div>
+
+            <!-- 狀態篩選 -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>篩選條件</h5>
+                            <div class="btn-group" role="group">
+                                <a href="{{ url_for('purchase_requests', status='pending') }}" 
+                                   class="btn {{ 'btn-primary' if current_status == 'pending' else 'btn-outline-primary' }}">
+                                    待處理
+                                </a>
+                                <a href="{{ url_for('purchase_requests', status='confirmed') }}" 
+                                   class="btn {{ 'btn-success' if current_status == 'confirmed' else 'btn-outline-success' }}">
+                                    已確認
+                                </a>
+                                <a href="{{ url_for('purchase_requests', status='rejected') }}" 
+                                   class="btn {{ 'btn-danger' if current_status == 'rejected' else 'btn-outline-danger' }}">
+                                    已拒絕
+                                </a>
+                                <a href="{{ url_for('purchase_requests', status='all') }}" 
+                                   class="btn {{ 'btn-secondary' if current_status == 'all' else 'btn-outline-secondary' }}">
+                                    全部
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <div class="text-muted">
+                                共 {{ requests.total }} 個請求
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 購買請求列表 -->
+            {% if requests.items %}
+                <div class="row">
+                    {% for request in requests.items %}
+                        <div class="col-md-12 mb-3">
+                            <div class="card {{ 'border-warning' if request.status == 'pending' else ('border-success' if request.status == 'confirmed' else 'border-danger') }}">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            {% if request.book.image_filename %}
+                                                <img src="{{ url_for('static', filename='uploads/' + request.book.image_filename) }}" 
+                                                     class="img-fluid rounded" alt="{{ request.book.title }}" style="max-height: 120px;">
+                                            {% else %}
+                                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 120px;">
+                                                    <i class="fas fa-book fa-2x text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h5 class="card-title">
+                                                <a href="{{ url_for('book_detail', book_id=request.book.id) }}" class="text-decoration-none">
+                                                    {{ request.book.title }}
+                                                </a>
+                                            </h5>
+                                            <p class="card-text">
+                                                <strong>作者：</strong>{{ request.book.author }}<br>
+                                                <strong>價格：</strong>NT$ {{ request.book.price }}<br>
+                                                <strong>買家：</strong>{{ request.buyer.username }}<br>
+<strong>請求時間：</strong>{{ request.request_time|localtime('%Y-%m-%d %H:%M') }}
+                                                {% if request.response_time %}
+<br><strong>回應時間：</strong>{{ request.response_time|localtime('%Y-%m-%d %H:%M') }}
+                                                {% endif %}
+                                            </p>
+                                            {% if request.message %}
+                                                <div class="alert alert-light">
+                                                    <strong>買家留言：</strong>{{ request.message }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="text-end">
+                                                {% if request.status == 'pending' %}
+                                                    <span class="badge bg-warning text-dark mb-2">待處理</span><br>
+                                                    <form method="POST" action="{{ url_for('confirm_purchase', request_id=request.id) }}" class="d-inline me-2">
+                                                        <button type="submit" class="btn btn-success btn-sm" 
+                                                                onclick="return confirm('確定要確認此購買請求嗎？確認後書籍將標記為已售出。')">
+                                                            <i class="fas fa-check"></i> 確認購買
+                                                        </button>
+                                                    </form>
+                                                    <form method="POST" action="{{ url_for('reject_purchase', request_id=request.id) }}" class="d-inline">
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm" 
+                                                                onclick="return confirm('確定要拒絕此購買請求嗎？')">
+                                                            <i class="fas fa-times"></i> 拒絕
+                                                        </button>
+                                                    </form>
+                                                {% elif request.status == 'confirmed' %}
+                                                    <span class="badge bg-success mb-2">已確認</span><br>
+                                                    <small class="text-muted">請聯繫買家安排取書事宜</small>
+                                                {% elif request.status == 'rejected' %}
+                                                    <span class="badge bg-danger mb-2">已拒絕</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- 分頁 -->
+                {% if requests.pages > 1 %}
+                    <nav aria-label="購買請求分頁">
+                        <ul class="pagination justify-content-center">
+                            {% if requests.has_prev %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('purchase_requests', page=requests.prev_num, status=current_status) }}">
+                                        上一頁
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
+                            {% for page_num in requests.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != requests.page %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('purchase_requests', page=page_num, status=current_status) }}">
+                                                {{ page_num }}
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ page_num }}</span>
+                                        </li>
+                                    {% endif %}
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">…</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if requests.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('purchase_requests', page=requests.next_num, status=current_status) }}">
+                                        下一頁
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h4 class="text-muted">沒有購買請求</h4>
+                    <p class="text-muted">
+                        {% if current_status == 'pending' %}
+                            目前沒有待處理的購買請求
+                        {% elif current_status == 'confirmed' %}
+                            目前沒有已確認的購買請求
+                        {% elif current_status == 'rejected' %}
+                            目前沒有已拒絕的購買請求
+                        {% else %}
+                            目前沒有任何購買請求
+                        {% endif %}
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

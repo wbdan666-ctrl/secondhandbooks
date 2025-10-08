@@ -1,0 +1,65 @@
+{# 登入頁面模板 - 繼承基礎模板並提供用戶登入功能 #}
+{% extends "base.html" %}
+
+{# 設定頁面標題 #}
+{% block title %}登入 - 銘傳二手書交易網{% endblock %}
+
+{# 主要內容區塊 #}
+{% block content %}
+<!-- 登入頁面容器 - 使用Bootstrap響應式佈局 -->
+<div class="container py-5">
+    <!-- 置中對齊的行容器 -->
+    <div class="row justify-content-center">
+        <!-- 中等螢幕佔6欄的登入卡片容器 -->
+        <div class="col-md-6">
+            <!-- 登入卡片 - 帶陰影效果 -->
+            <div class="card shadow">
+                <!-- 卡片標題區域 - 主色背景 -->
+                <div class="card-header bg-primary text-white text-center">
+                    <h3 class="mb-0">登入平台</h3>
+                </div>
+                
+                <!-- 卡片主體內容 -->
+                <div class="card-body p-4">
+                    <!-- 歡迎訊息 -->
+                    <p class="text-center mb-4">歡迎回到銘傳二手書交易網，請登入您的帳號</p>
+                    
+                    <!-- 登入表單 - POST方法提交 -->
+                    <form method="POST">
+                        <!-- CSRF保護令牌 -->
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- 電子郵件輸入欄位 -->
+                        <div class="form-group mb-3">
+                            <label for="email"><i class="fas fa-envelope me-2"></i>{{ form.email.label }}</label>
+                            {{ form.email(class="form-control", placeholder="請輸入您的電子郵件") }}
+                            {% for error in form.email.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- 密碼輸入欄位 -->
+                        <div class="form-group mb-4">
+                            <label for="password"><i class="fas fa-lock me-2"></i>{{ form.password.label }}</label>
+                            {{ form.password(class="form-control", placeholder="請輸入您的密碼") }}
+                            {% for error in form.password.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- 登入按鈕 - 全寬度網格佈局 -->
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 卡片底部 - 註冊連結 -->
+                <div class="card-footer text-center">
+                    <p class="mb-0">還沒有帳號？ <a href="{{ url_for('register') }}">立即註冊</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

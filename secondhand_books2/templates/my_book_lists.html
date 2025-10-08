@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}我的書單 - 二手書交易平台{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-list"></i> 我的書單</h2>
+                <div>
+                    <a href="{{ url_for('favorites') }}" class="btn btn-outline-danger me-2">
+                        <i class="fas fa-heart"></i> 我的收藏
+                    </a>
+                    <a href="{{ url_for('create_book_list') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> 創建書單
+                    </a>
+                </div>
+            </div>
+
+            {% if book_lists %}
+                <div class="row">
+                    {% for book_list in book_lists %}
+                        <div class="col-lg-6 col-md-12 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <h5 class="card-title mb-0">
+                                            <i class="fas fa-bookmark text-primary"></i>
+                                            {{ book_list.name }}
+                                        </h5>
+                                        <div>
+                                            {% if book_list.is_public %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-globe"></i> 公開
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">
+                                                    <i class="fas fa-lock"></i> 私人
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    {% if book_list.description %}
+                                        <p class="card-text text-muted">{{ book_list.description }}</p>
+                                    {% endif %}
+
+                                    <div class="mb-3">
+                                        <small class="text-muted">
+                                            <i class="fas fa-book"></i> 
+                                            {{ book_list.items|length }} 本書籍
+                                            <span class="mx-2">•</span>
+                                            <i class="fas fa-calendar"></i> 
+{{ book_list.timestamp|localtime('%Y-%m-%d') }}
+                                        </small>
+                                    </div>
+
+                                    <!-- 顯示書單中的前幾本書 -->
+                                    {% if book_list.items %}
+                                        <div class="mb-3">
+                                            <h6 class="text-muted mb-2">書單預覽：</h6>
+                                            <div class="d-flex flex-wrap gap-1">
+                                                {% for item in book_list.items[:3] %}
+                                                    <span class="badge bg-light text-dark border">{{ item.book.title }}</span>
+                                                {% endfor %}
+                                                {% if book_list.items|length > 3 %}
+                                                    <span class="badge bg-light text-muted border">+{{ book_list.items|length - 3 }} 更多...</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <a href="{{ url_for('book_list_detail', list_id=book_list.id) }}" 
+                                           class="btn btn-outline-primary">
+                                            <i class="fas fa-eye"></i> 查看詳情
+                                        </a>
+                                        <button class="btn btn-outline-danger" 
+                                                onclick="deleteBookList({{ book_list.id }}, '{{ book_list.name }}')">
+                                            <i class="fas fa-trash"></i> 刪除
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-list fa-5x text-muted mb-3"></i>
+                    <h4 class="text-muted">還沒有創建任何書單</h4>
+                    <p class="text-muted">創建書單來整理您感興趣的書籍吧！</p>
+                    <a href="{{ url_for('create_book_list') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> 創建第一個書單
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 刪除確認模態框 -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle text-warning"></i> 確認刪除
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>確定要刪除書單 <strong id="listName"></strong> 嗎？</p>
+                <p class="text-muted">此操作無法撤銷，書單中的所有書籍都會被移除。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <a href="#" id="confirmDelete" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> 確認刪除
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteBookList(listId, listName) {
+    document.getElementById('listName').textContent = listName;
+    document.getElementById('confirmDelete').href = '/delete_book_list/' + listId;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+</script>
+{% endblock %}

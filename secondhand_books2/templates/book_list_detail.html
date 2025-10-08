@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book_list.name }} - 二手書交易平台{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- 書單標題區域 -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="mb-2">
+                                <i class="fas fa-bookmark text-primary"></i>
+                                {{ book_list.name }}
+                            </h2>
+                            {% if book_list.description %}
+                                <p class="text-muted mb-3">{{ book_list.description }}</p>
+                            {% endif %}
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="badge bg-info">
+                                    <i class="fas fa-user"></i> {{ book_list.user.username }}
+                                </span>
+                                {% if book_list.is_public %}
+                                    <span class="badge bg-success">
+                                        <i class="fas fa-globe"></i> 公開書單
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="fas fa-lock"></i> 私人書單
+                                    </span>
+                                {% endif %}
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> 
+創建於 {{ book_list.timestamp|localtime('%Y-%m-%d %H:%M') }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            {% if book_list.user_id == current_user.id %}
+                                <a href="{{ url_for('edit_book_list', list_id=book_list.id) }}" class="btn btn-outline-warning">
+                                    <i class="fas fa-edit"></i> 編輯書單
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_book_list', list_id=book_list.id) }}" class="d-inline"
+                                      onsubmit="return confirm('確定要刪除這個書單嗎？此操作無法復原！')">
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        <i class="fas fa-trash"></i> 刪除書單
+                                    </button>
+                                </form>
+                                <a href="{{ url_for('my_book_lists') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left"></i> 返回我的書單
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left"></i> 返回首頁
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 書籍統計 -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-primary">{{ book_items|length }}</h3>
+                            <p class="mb-0">書籍總數</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-success">{{ book_items|selectattr('book.is_sold', 'equalto', false)|list|length }}</h3>
+                            <p class="mb-0">可購買</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h3 class="text-danger">{{ book_items|selectattr('book.is_sold', 'equalto', true)|list|length }}</h3>
+                            <p class="mb-0">已售出</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 書籍列表 -->
+            {% if book_items %}
+                <div class="row">
+                    {% for item in book_items %}
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100 shadow-sm {% if item.book.is_sold %}opacity-75{% endif %}">
+                                {% if item.book.image_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/' + item.book.image_filename) }}" 
+                                         class="card-img-top" alt="{{ item.book.title }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="fas fa-book fa-3x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if item.book.is_sold %}
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        <span class="badge bg-danger">已售出</span>
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">{{ item.book.title }}</h5>
+                                    <p class="card-text text-muted mb-2">
+                                        <i class="fas fa-user"></i> {{ item.book.author }}
+                                    </p>
+                                    <p class="card-text">
+                                        <span class="badge bg-info">{{ item.book.campus }}</span>
+                                        {% if item.book.category %}
+                                            <span class="badge bg-secondary">{{ item.book.category }}</span>
+                                        {% endif %}
+                                    </p>
+                                    <p class="card-text text-success fw-bold fs-5">NT$ {{ item.book.price }}</p>
+                                    
+                                    {% if item.note %}
+                                        <div class="alert alert-light py-2 mb-2">
+                                            <small>
+                                                <i class="fas fa-sticky-note text-warning"></i>
+                                                <strong>備註：</strong>{{ item.note }}
+                                            </small>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="mt-auto">
+                                        <small class="text-muted mb-2 d-block">
+<i class="fas fa-clock"></i> 添加於 {{ item.timestamp|localtime('%Y-%m-%d') }}
+                                        </small>
+                                        
+                                        <div class="btn-group w-100" role="group">
+                                            <a href="{{ url_for('book_detail', book_id=item.book.id) }}" 
+                                               class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i> 查看詳情
+                                            </a>
+                                            {% if book_list.user_id == current_user.id %}
+                                                <a href="{{ url_for('remove_from_book_list', item_id=item.id) }}" 
+                                                   class="btn btn-outline-danger"
+                                                   onclick="return confirm('確定要從書單中移除這本書嗎？')">
+                                                    <i class="fas fa-times"></i> 移除
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-book-open fa-5x text-muted mb-3"></i>
+                    <h4 class="text-muted">書單還是空的</h4>
+                    {% if book_list.user_id == current_user.id %}
+                        <p class="text-muted">去<a href="{{ url_for('index') }}">首頁</a>找找喜歡的書籍，添加到這個書單吧！</p>
+                    {% else %}
+                        <p class="text-muted">這個書單還沒有添加任何書籍</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

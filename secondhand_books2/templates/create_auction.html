@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}創建拍賣 - 二手書交易平台{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-gavel"></i> 創建拍賣
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- 書籍信息 -->
+                    <div class="book-info mb-4 p-3 bg-light rounded">
+                        <div class="row">
+                            <div class="col-md-3">
+                                {% if book.image_filename %}
+                                    <img src="{{ url_for('static', filename='uploads/' + book.image_filename) }}" 
+                                         class="img-fluid rounded" alt="{{ book.title }}">
+                                {% else %}
+                                    <div class="placeholder-image d-flex align-items-center justify-content-center bg-secondary text-white rounded" 
+                                         style="height: 150px;">
+                                        <i class="fas fa-book fa-3x"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-9">
+                                <h5 class="mb-2">{{ book.title }}</h5>
+                                <p class="text-muted mb-1"><strong>作者：</strong>{{ book.author }}</p>
+                                <p class="text-muted mb-1"><strong>參考價格：</strong>${{ book.price }}</p>
+                                <p class="text-muted mb-1"><strong>狀況：</strong>{{ book.condition or '未指定' }}</p>
+                                <p class="text-muted mb-0"><strong>校區：</strong>{{ book.campus }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 拍賣設置表單 -->
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label for="starting_price" class="form-label">
+                                <i class="fas fa-dollar-sign"></i> 起標價格 <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="starting_price" name="starting_price" 
+                                       step="0.01" min="1" required placeholder="輸入起標價格">
+                            </div>
+                            <div class="form-text">設定拍賣的起始價格</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="reserve_price" class="form-label">
+                                <i class="fas fa-shield-alt"></i> 保留價格（可選）
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="reserve_price" name="reserve_price" 
+                                       step="0.01" min="1" placeholder="輸入保留價格（可選）">
+                            </div>
+                            <div class="form-text">低於此價格的出價將不會成交，留空表示無保留價</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="duration_hours" class="form-label">
+                                <i class="fas fa-clock"></i> 拍賣時長 <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="duration_hours" name="duration_hours" required>
+                                <option value="6">6 小時</option>
+                                <option value="12">12 小時</option>
+                                <option value="24" selected>1 天</option>
+                                <option value="48">2 天</option>
+                                <option value="72">3 天</option>
+                                <option value="168">1 週</option>
+                            </select>
+                            <div class="form-text">選擇拍賣持續的時間</div>
+                        </div>
+
+                        <!-- 拍賣規則說明 -->
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> 拍賣規則說明：</h6>
+                            <ul class="mb-0">
+                                <li>拍賣開始後，其他用戶可以對您的書籍出價</li>
+                                <li>每次出價必須高於當前最高價</li>
+                                <li>拍賣結束時，最高出價者獲得書籍</li>
+                                <li>如果設置了保留價格，最終出價必須達到保留價才能成交</li>
+                                <li>拍賣期間書籍將標記為拍賣中，無法進行其他交易</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('book_detail', book_id=book.id) }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> 返回
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-gavel"></i> 創建拍賣
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,540 @@
+/* ========================================
+   銘傳二手書交易網 - 主要樣式文件
+   創建日期：2025/01/21
+   描述：定義網站的全局樣式、組件樣式和響應式設計
+   ======================================== */
+
+/* ========================================
+   CSS 變量定義
+   定義網站主要顏色、尺寸和動畫參數
+   ======================================== */
+:root {
+    /* 主要顏色系統 */
+    --primary-color: #667eea;        /* 主要品牌色 - 藍紫色 */
+    --secondary-color: #764ba2;      /* 次要品牌色 - 深紫色 */
+    --accent-color: #FF6B6B;         /* 強調色 - 珊瑚紅 */
+    --success-color: #4ECDC4;        /* 成功色 - 青綠色 */
+    --warning-color: #FFE66D;        /* 警告色 - 黃色 */
+    --danger-color: #FF6B6B;         /* 危險色 - 紅色 */
+    --dark-color: #2C3E50;           /* 深色文字 */
+    --light-color: #F8F9FA;          /* 淺色背景 */
+    
+    /* 設計系統參數 */
+    --border-radius: 8px;            /* 統一圓角大小 */
+    --box-shadow: 0 2px 10px rgba(0,0,0,0.1);  /* 統一陰影效果 */
+    --transition: all 0.3s ease;     /* 統一過渡動畫 */
+}
+
+/* ========================================
+   全局基礎樣式
+   設定網站的基本字體、顏色和背景
+   ======================================== */
+body {
+    font-family: 'Microsoft JhengHei', 'PingFang TC', 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--dark-color);
+    background-color: #f5f5f5;
+}
+
+/* ========================================
+   卡片組件樣式
+   定義統一的卡片外觀和懸停效果
+   ======================================== */
+.card {
+    border: none;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    transition: var(--transition);
+    overflow: hidden;
+}
+
+/* 卡片懸停效果 */
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+/* 卡片圖片樣式 */
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+/* 卡片圖片懸停縮放效果 */
+.card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+/* ========================================
+   搜索欄組件樣式
+   首頁搜索功能的視覺設計
+   ======================================== */
+.search-container {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    margin-bottom: 2rem;
+}
+
+.search-bar {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* 搜索輸入框樣式 */
+.search-bar .form-control {
+    border-radius: 25px 0 0 25px;
+    border: 2px solid #e9ecef;
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+/* 搜索輸入框聚焦效果 */
+.search-bar .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* 搜索按鈕樣式 */
+.btn-search {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    border-radius: 0 25px 25px 0;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    transition: var(--transition);
+}
+
+/* 搜索按鈕懸停效果 */
+.btn-search:hover {
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+    color: white;
+}
+
+/* ========================================
+   進階篩選組件樣式
+   搜索頁面的篩選功能設計
+   ======================================== */
+.advanced-filters {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    margin-top: 1rem;
+    display: none;  /* 預設隱藏 */
+}
+
+/* ========================================
+   動畫效果定義
+   定義網站中使用的各種動畫效果
+   ======================================== */
+/* 下滑顯示動畫 */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 進階篩選顯示動畫 */
+.advanced-filters.show {
+    display: block;
+    animation: slideDown 0.3s ease-out;
+}
+
+/* ========================================
+   書籍卡片專用樣式
+   書籍展示卡片的特殊設計和互動效果
+   ======================================== */
+.book-card {
+    background: white;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    transition: var(--transition);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 書籍卡片懸停效果 */
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+/* 書籍圖片容器 */
+.book-image {
+    position: relative;
+    overflow: hidden;
+    height: 250px;
+}
+
+/* 書籍封面圖片樣式 */
+.book-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: var(--transition);
+}
+
+/* 書籍封面懸停縮放效果 */
+.book-card:hover .book-image img {
+    transform: scale(1.1);
+}
+
+/* 書籍狀態標籤基礎樣式 */
+.book-status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: white;
+}
+
+/* 可售狀態標籤 */
+.status-available {
+    background-color: var(--success-color);
+}
+
+/* 已售狀態標籤 */
+.status-sold {
+    background-color: var(--danger-color);
+}
+
+/* 書籍資訊區域 */
+.book-info {
+    padding: 1.5rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 書籍標題樣式 */
+.book-title {
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    color: var(--dark-color);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;  /* 限制顯示兩行 */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* 書籍作者樣式 */
+.book-author {
+    color: #6c757d;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+/* 書籍價格樣式 */
+.book-price {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: var(--accent-color);
+    margin-bottom: 1rem;
+}
+
+/* 書籍元資訊區域 */
+.book-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+/* 書籍狀況標籤 */
+.book-condition {
+    background-color: var(--light-color);
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    color: var(--dark-color);
+}
+
+/* ========================================
+   按鈕組件增強樣式
+   統一的按鈕設計系統和互動效果
+   ======================================== */
+/* 主要按鈕樣式 */
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 0.75rem 1.5rem;
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+/* 主要按鈕懸停效果 */
+.btn-primary:hover {
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+    transform: translateY(-1px);
+}
+
+/* 輪廓按鈕樣式 */
+.btn-outline-primary {
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
+}
+
+/* 輪廓按鈕懸停效果 */
+.btn-outline-primary:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
+}
+
+/* ========================================
+   導航欄組件增強
+   頂部導航欄的視覺優化
+   ======================================== */
+.navbar {
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    background: white !important;
+}
+
+/* 導航欄品牌樣式 */
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.3rem;
+}
+
+/* 導航欄品牌圖示漸層效果 */
+.navbar-brand i {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ========================================
+   頁腳組件樣式
+   網站底部頁腳的設計
+   ======================================== */
+footer {
+    background: linear-gradient(135deg, var(--dark-color), #34495e);
+    color: white;
+    margin-top: 4rem;
+}
+
+/* 頁腳標題樣式 */
+footer h5 {
+    color: var(--success-color);
+}
+
+/* ========================================
+   響應式設計
+   針對不同螢幕尺寸的適配
+   ======================================== */
+@media (max-width: 768px) {
+    /* 手機版搜索容器 */
+    .search-container {
+        padding: 1rem;
+    }
+    
+    /* 手機版書籍卡片 */
+    .book-card {
+        margin-bottom: 1rem;
+    }
+    
+    /* 手機版進階篩選 */
+    .advanced-filters {
+        padding: 1rem;
+    }
+}
+
+/* ========================================
+   載入動畫組件
+   頁面載入時的動畫效果
+   ======================================== */
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 1s ease-in-out infinite;
+}
+
+/* 旋轉動畫 */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   通知提示樣式
+   系統訊息和提示的視覺設計
+   ======================================== */
+.alert {
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 1rem 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* 資訊提示樣式 */
+.alert-info {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    color: var(--primary-color);
+    border-left: 4px solid var(--primary-color);
+}
+
+/* ========================================
+   表單組件樣式
+   輸入框、選擇框等表單元素設計
+   ======================================== */
+/* 輸入框基礎樣式 */
+.form-control {
+    border-radius: var(--border-radius);
+    border: 2px solid #e9ecef;
+    padding: 0.75rem 1rem;
+    transition: var(--transition);
+}
+
+/* 輸入框聚焦效果 */
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* 選擇框基礎樣式 */
+.form-select {
+    border-radius: var(--border-radius);
+    border: 2px solid #e9ecef;
+    transition: var(--transition);
+}
+
+/* 選擇框聚焦效果 */
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+}
+
+/* ========================================
+   工具提示樣式
+   懸停提示的視覺設計
+   ======================================== */
+.tooltip {
+    font-size: 0.875rem;
+}
+
+.tooltip-inner {
+    background-color: var(--dark-color);
+    border-radius: var(--border-radius);
+}
+
+/* ========================================
+   分頁組件樣式
+   頁面導航的設計
+   ======================================== */
+.pagination {
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+/* 分頁連結樣式 */
+.page-link {
+    color: var(--primary-color);
+    border: 2px solid #e9ecef;
+    border-radius: var(--border-radius);
+    margin: 0 0.25rem;
+    transition: var(--transition);
+}
+
+/* 分頁連結懸停效果 */
+.page-link:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: white;
+}
+
+/* 當前頁面樣式 */
+.page-item.active .page-link {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-color: var(--primary-color);
+}
+
+/* ========================================
+   空狀態組件樣式
+   無內容時的顯示設計
+   ======================================== */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: #6c757d;
+}
+
+/* 空狀態圖示 */
+.empty-state i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #dee2e6;
+}
+
+/* 空狀態標題 */
+.empty-state h3 {
+    color: var(--dark-color);
+    margin-bottom: 1rem;
+}
+
+/* ========================================
+   動畫效果定義
+   頁面元素的動畫效果
+   ======================================== */
+/* 淡入動畫類別 */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+/* 淡入動畫關鍵幀 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   滾動條樣式
+   自定義瀏覽器滾動條外觀
+   ======================================== */
+/* 滾動條寬度 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+/* 滾動條軌道樣式 */
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+/* 滾動條滑塊樣式 */
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 4px;
+}
+
+/* 滾動條滑塊懸停效果 */
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+}
